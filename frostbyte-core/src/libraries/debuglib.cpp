@@ -98,7 +98,6 @@ int fr_debug_validlevel(lua_State* L) {
     lua_State* thread = optionalThread(L, 2);
 
     lua_pushboolean(L, level < lua_stackdepth(thread));
-    lua_gettop(L);
     return 1;
 }
 
@@ -159,15 +158,15 @@ int fr_debug_getinfo(lua_State* L) {
     Closure* closure = getClosure(L, 1, &callinfo);
     const char* what = luaL_optstring(L, 2, "sluanf");
 
-    std::optional<const char*> source;
+    std::optional<std::string> source;
     std::optional<const char*> _what;
     std::optional<int> linedefined;
-    std::optional<const char*> short_src;
+    std::optional<std::string> short_src;
     std::optional<int> currentline;
     std::optional<int> nups;
     std::optional<int> is_vararg;
     std::optional<int> numparams;
-    std::optional<const char*> name;
+    std::optional<std::string> name;
     bool func = false;
 
     char shortsrc_buf[LUA_IDSIZE];
@@ -222,7 +221,7 @@ int fr_debug_getinfo(lua_State* L) {
     int table = lua_absindex(L, -1);
 
     if (source) {
-        lua_pushstring(L, source.value());
+        lua_pushstring(L, source.value().c_str());
         lua_setfield(L, table, "source");
     }
     if (_what) {
@@ -234,7 +233,7 @@ int fr_debug_getinfo(lua_State* L) {
         lua_setfield(L, table, "linedefined");
     }
     if (short_src) {
-        lua_pushstring(L, short_src.value());
+        lua_pushstring(L, short_src.value().c_str());
         lua_setfield(L, table, "short_src");
     }
 
@@ -258,7 +257,7 @@ int fr_debug_getinfo(lua_State* L) {
     }
 
     if (name) {
-        lua_pushstring(L, name.value());
+        lua_pushstring(L, name.value().c_str());
         lua_setfield(L, table, "name");
     }
 
