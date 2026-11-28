@@ -58,11 +58,16 @@ static int fr_getgc(lua_State* L) {
         struct VisitUserdata_t {
             bool tables;
             std::vector<GCObject*> list;
+            global_State *g;
         } VisitUserdata;
         VisitUserdata.tables = luaL_optboolean(L, 1, 0);
+        VisitUserdata.g = L->global;
 
         luaM_visitgco(L, &VisitUserdata, [](void* ud, lua_Page* page, GCObject* object) {
             auto visit_ud = static_cast<VisitUserdata_t*>(ud);
+
+            if (isdead(visit_ud->g, object))
+                return false;
 
             if (object->gch.tt == LUA_TTABLE && !visit_ud->tables)
                 goto RET;
