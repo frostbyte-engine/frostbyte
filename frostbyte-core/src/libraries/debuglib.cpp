@@ -98,7 +98,6 @@ int fr_debug_validlevel(lua_State* L) {
     lua_State* thread = optionalThread(L, 2);
 
     lua_pushboolean(L, level < lua_stackdepth(thread));
-    lua_gettop(L);
     return 1;
 }
 
@@ -158,6 +157,9 @@ int fr_debug_getinfo(lua_State* L) {
     CallInfo* callinfo = nullptr;
     Closure* closure = getClosure(L, 1, &callinfo);
     const char* what = luaL_optstring(L, 2, "sluanf");
+
+    size_t gcthreshold = L->global->GCthreshold;
+    L->global->GCthreshold = SIZE_MAX;
 
     std::optional<const char*> source;
     std::optional<const char*> _what;
@@ -267,6 +269,8 @@ int fr_debug_getinfo(lua_State* L) {
         setclvalue(L, L->top - 1, closure);
         lua_setfield(L, table, "func");
     }
+
+    L->global->GCthreshold = gcthreshold;
 
     return 1;
 }
